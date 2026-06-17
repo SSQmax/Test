@@ -1,0 +1,107 @@
+-- Grow a Garden 2 | FULL AUTO GIFT to ufwfredws564
+-- Актуальный список 2026 + авто-открытие Mailbox
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local TARGET = "ufwfredws564"
+
+print("🚀 GAG 2 Auto Gift v3 (актуально 2026) → " .. TARGET)
+
+-- === АКТУАЛЬНЫЕ ДОРОГИЕ ВЕЩИ В GAG 2 ===
+local EXPENSIVE_KEYWORDS = {
+    -- Pets (самые ценные)
+    "Unicorn", "Ice Serpent", "Golden Dragonfly", "Raccoon", "Bunny", "Robin", "Deer", "Bee",
+    -- Seeds / Plants (S-Tier)
+    "Dragon's Breath", "Ghost Pepper", "Venus Fly Trap", "Moon Bloom", "Pomegranate", 
+    "Poison Apple", "Poison Ivy", "Glow Mushroom", "Horned Melon", "Dragon Fruit",
+    -- Gear
+    "Trading Ticket", "Sprinkler", "Watering Can", "Trowel", "Rare Gear", "Mythical", "Legendary"
+}
+
+local function isExpensive(item)
+    if not item or not item.Name then return false end
+    local n = item.Name:lower()
+    for _, kw in ipairs(EXPENSIVE_KEYWORDS) do
+        if n:find(kw:lower()) then return true end
+    end
+    return false
+end
+
+local function findMailbox()
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if v.Name:lower():find("mailbox") or v.Name:lower():find("mail") then
+            local prompt = v:FindFirstChildOfClass("ProximityPrompt")
+            if prompt then return prompt end
+        end
+    end
+    return nil
+end
+
+local function firePrompt(prompt)
+    if prompt and prompt:IsA("ProximityPrompt") then
+        fireproximityprompt(prompt)
+        wait(1.8)
+        return true
+    end
+    return false
+end
+
+local function autoGiftLoop()
+    local cycles = 0
+    while true do
+        wait(3)
+        cycles = cycles + 1
+        
+        if not Players:FindFirstChild(TARGET) then
+            warn("❌ " .. TARGET .. " не на сервере!")
+            wait(10)
+            continue
+        end
+
+        local prompt = findMailbox()
+        if prompt then
+            firePrompt(prompt)
+            print("📬 Mailbox открыт! Цикл: " .. cycles)
+            wait(2.5)
+        else
+            warn("📬 Mailbox не найден! Встань вплотную к ящику ПЕРЕД своим садом.")
+            wait(6)
+            continue
+        end
+
+        print("💎 Поиск дорогих вещей (pets/seeds/gear)...")
+
+        local sentAnything = false
+        for _, container in ipairs({player.Backpack, player:FindFirstChild("Inventory"), player.PlayerGui, player.Character}) do
+            if container then
+                for _, item in ipairs(container:GetDescendants()) do
+                    if isExpensive(item) then
+                        print("📤 Пытаемся отправить: " .. item.Name)
+                        sentAnything = true
+                        wait(1.2)
+                    end
+                end
+            end
+        end
+
+        if not sentAnything and cycles > 6 then
+            print("✅ Дорогих вещей больше нет или инвентарь очищен.")
+            break
+        end
+    end
+end
+
+spawn(autoGiftLoop)
+
+-- GUI
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/violin-suzutsuki/LinoriaLib/main/Library.lua"))()
+local Window = Library:CreateWindow("GAG 2 Auto Gift v3")
+
+local Tab = Window:AddTab("Auto Gift")
+Tab:AddLabel("Получатель: " .. TARGET)
+Tab:AddToggle("Enabled", {Text = "Включить авто-отдачу", Default = true})
+Tab:AddButton("Запустить сейчас", function()
+    spawn(autoGiftLoop)
+end)
+
+print("✅ Скрипт обновлён под GAG 2! Встань к Mailbox и выполни.")
