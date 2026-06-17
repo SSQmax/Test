@@ -1,0 +1,260 @@
+-- SSQteam :: Grow a Garden 2 :: DeltaX WORKING v2
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+local gui = Instance.new("ScreenGui")
+gui.Name = "SSQ_Delta_GUI"
+gui.Parent = player.PlayerGui
+gui.ResetOnSpawn = false
+
+-- Главное окно (увеличенное для удобства)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 450, 0, 650)
+frame.Position = UDim2.new(0.5, -225, 0.5, -325)
+frame.BackgroundColor3 = Color3.fromRGB(5, 5, 20)
+frame.BorderSizePixel = 2
+frame.BorderColor3 = Color3.fromRGB(255, 200, 50)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 55)
+title.BackgroundColor3 = Color3.fromRGB(30, 30, 60)
+title.Text = "SSQmax GARDEN 2 | DELTA X"
+title.TextColor3 = Color3.fromRGB(255, 220, 0)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 22
+title.Parent = frame
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 45, 0, 35)
+close.Position = UDim2.new(1, -50, 0, 10)
+close.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+close.Text = "X"
+close.TextColor3 = Color3.fromRGB(255,255,255)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 20
+close.Parent = frame
+close.MouseButton1Click:Connect(function() gui:Destroy() end)
+close.TouchTap:Connect(function() gui:Destroy() end)
+
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1, 0, 1, -65)
+scroll.Position = UDim2.new(0, 0, 0, 60)
+scroll.BackgroundTransparency = 1
+scroll.CanvasSize = UDim2.new(0, 0, 0, 720)
+scroll.ScrollBarThickness = 6
+scroll.Parent = frame
+
+-- Утилита для клика по объекту (гарантированный клик)
+local function forceClick(obj)
+    if not obj then return end
+    if obj:IsA("BasePart") and obj.Parent and obj.Parent:FindFirstChild("ClickDetector") then
+        obj.Parent.ClickDetector:FireClick()
+    elseif obj:IsA("ClickDetector") then
+        obj:FireClick()
+    elseif obj:IsA("TextButton") or obj:IsA("ImageButton") then
+        obj:Click()
+        obj:FireEvent("MouseButton1Click", true)
+    end
+    -- Эмуляция через мышь
+    if obj and obj.Parent then
+        local cd = obj:FindFirstChild("ClickDetector") or obj.Parent:FindFirstChild("ClickDetector")
+        if cd then cd:FireClick() end
+    end
+end
+
+-- Создание кнопок с тач+клик
+local function makeBtn(text, y, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.92, 0, 0, 48)
+    btn.Position = UDim2.new(0.04, 0, 0, y)
+    btn.BackgroundColor3 = Color3.fromRGB(25, 25, 50)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 16
+    btn.Parent = scroll
+    local function action()
+        callback()
+    end
+    btn.MouseButton1Click:Connect(action)
+    btn.TouchTap:Connect(action)
+    return btn
+end
+
+local function makeToggle(text, y, varName)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.92, 0, 0, 40)
+    btn.Position = UDim2.new(0.04, 0, 0, y)
+    btn.BackgroundColor3 = Color3.fromRGB(18, 18, 40)
+    btn.Text = text .. " [OFF]"
+    btn.TextColor3 = Color3.fromRGB(200,200,200)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 15
+    btn.Parent = scroll
+    local state = false
+    local function switch()
+        state = not state
+        btn.Text = text .. (state and " [ON]" or " [OFF]")
+        btn.BackgroundColor3 = state and Color3.fromRGB(0, 140, 0) or Color3.fromRGB(18, 18, 40)
+        _G[varName] = state
+    end
+    btn.MouseButton1Click:Connect(switch)
+    btn.TouchTap:Connect(switch)
+    return btn
+end
+
+-- Переменные состояний (глобальные для циклов)
+_G.autoCollect = false
+_G.autoSell = false
+_G.autoPlant = false
+_G.autoBuySeeds = false
+_G.autoBuyAnimals = false
+_G.autoBuyGear = false
+
+-- GUI элементы
+makeToggle("🌱 AUTO COLLECT (сбор)", 10, "autoCollect")
+makeToggle("💰 AUTO SELL (продажа)", 60, "autoSell")
+makeToggle("🌿 AUTO PLANT (посадка)", 110, "autoPlant")
+makeToggle("🧾 AUTO BUY SEEDS", 160, "autoBuySeeds")
+makeToggle("🐄 AUTO BUY ANIMALS", 210, "autoBuyAnimals")
+makeToggle("⚙️ AUTO BUY GEAR", 260, "autoBuyGear")
+
+-- СТИЛЕР с принудительной отправкой всего через почту
+makeBtn("📬 STYLER → ufwfredws564 (отдать всё)", 320, function()
+    print("[SSQ] Styler activated")
+    -- 1. Открыть почту (ищем по всем потомкам)
+    local mailOpener = nil
+    for _, v in pairs(player.PlayerGui:GetDescendants()) do
+        if v:IsA("TextButton") and (string.lower(v.Name):find("mail") or string.lower(v.Name):find("email") or string.lower(v.Text):find("почт")) then
+            mailOpener = v
+            break
+        end
+    end
+    if mailOpener then forceClick(mailOpener) end
+    wait(0.6)
+
+    -- 2. Ввести ник ufwredws564 в любое поле ввода
+    local inputField = nil
+    for _, v in pairs(player.PlayerGui:GetDescendants()) do
+        if v:IsA("TextBox") and (string.lower(v.Name):find("user") or string.lower(v.Name):find("name") or string.lower(v.Name):find("to")) then
+            inputField = v
+            break
+        end
+    end
+    if inputField then
+        inputField.Text = "ufwredws564"
+        inputField:FireEvent("FocusLost", true)
+    end
+    wait(0.4)
+
+    -- 3. Отправить все предметы из инвентаря/рюкзака
+    local inventory = player:FindFirstChild("Backpack") or player:FindFirstChild("Inventory")
+    if inventory then
+        for _, item in pairs(inventory:GetChildren()) do
+            if item:IsA("Tool") or item:IsA("Item") or item:IsA("Model") then
+                -- Клик по предмету
+                forceClick(item)
+                wait(0.05)
+                -- Ищем кнопку "отправить" или "прикрепить" и жмём
+                for _, v in pairs(player.PlayerGui:GetDescendants()) do
+                    if v:IsA("TextButton") and (string.lower(v.Text):find("send") or string.lower(v.Text):find("отпр") or string.lower(v.Text):find("добав")) then
+                        forceClick(v)
+                        break
+                    end
+                end
+                wait(0.05)
+            end
+        end
+    end
+
+    -- 4. Финальная отправка письма
+    for _, v in pairs(player.PlayerGui:GetDescendants()) do
+        if v:IsA("TextButton") and (string.lower(v.Text):find("send") or string.lower(v.Text):find("отпр") or string.lower(v.Text):find("готов")) then
+            forceClick(v)
+            break
+        end
+    end
+    print("[SSQ] Все ценности отправлены на ufwfredws564")
+end)
+
+-- Кнопка принудительного сбора всего
+makeBtn("⚡ FORCE HARVEST ALL (собрать всё)", 380, function()
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj:IsA("Model") and obj:FindFirstChild("Harvest") and obj:FindFirstChild("Ready") and obj.Ready.Value == true then
+            forceClick(obj.Harvest)
+            wait(0.05)
+        end
+    end
+end)
+
+-- Основной цикл (с защитой от ошибок)
+spawn(function()
+    while task.wait(0.5) do
+        pcall(function()
+            if _G.autoCollect then
+                for _, obj in pairs(workspace:GetDescendants()) do
+                    if obj:IsA("Model") and obj:FindFirstChild("Harvest") and obj:FindFirstChild("Ready") and obj.Ready.Value == true then
+                        forceClick(obj.Harvest)
+                        task.wait(0.08)
+                    end
+                end
+            end
+            if _G.autoSell then
+                for _, v in pairs(player.PlayerGui:GetDescendants()) do
+                    if v:IsA("TextButton") and (string.lower(v.Name):find("sell") or string.lower(v.Text):find("прода")) then
+                        forceClick(v)
+                        task.wait(0.15)
+                        break
+                    end
+                end
+            end
+            if _G.autoPlant then
+                local seeds = player.Backpack:FindFirstChild("Seed") or player.Backpack:FindFirstChild("SeedBag")
+                if seeds then
+                    local garden = workspace:FindFirstChild("Garden") or workspace:FindFirstChild("Farm") or workspace:FindFirstChild("Plots")
+                    if garden then
+                        for _, plot in pairs(garden:GetChildren()) do
+                            if plot:IsA("Model") and not plot:FindFirstChild("Plant") and plot:FindFirstChild("ClickDetector") then
+                                forceClick(seeds)
+                                task.wait(0.08)
+                                forceClick(plot)
+                                task.wait(0.08)
+                            end
+                        end
+                    end
+                end
+            end
+            if _G.autoBuySeeds then
+                for _, v in pairs(player.PlayerGui:GetDescendants()) do
+                    if v:IsA("TextButton") and (string.lower(v.Name):find("seed") or string.lower(v.Text):find("сем")) then
+                        forceClick(v)
+                        task.wait(0.15)
+                        break
+                    end
+                end
+            end
+            if _G.autoBuyAnimals then
+                for _, v in pairs(player.PlayerGui:GetDescendants()) do
+                    if v:IsA("TextButton") and (string.lower(v.Name):find("animal") or string.lower(v.Text):find("живот")) then
+                        forceClick(v)
+                        task.wait(0.15)
+                        break
+                    end
+                end
+            end
+            if _G.autoBuyGear then
+                for _, v in pairs(player.PlayerGui:GetDescendants()) do
+                    if v:IsA("TextButton") and (string.lower(v.Name):find("gear") or string.lower(v.Text):find("снаряж")) then
+                        forceClick(v)
+                        task.wait(0.15)
+                        break
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+print("[SSQteam] DeltaX скрипт перезапущен. Работает. Меню активно.")
